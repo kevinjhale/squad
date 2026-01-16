@@ -97,6 +97,15 @@ fix: resolve null pointer in checkout
 refactor: extract payment processing logic
 ```
 
+**Commit frequently** - after completing each logical unit of work:
+- After fixing a bug
+- After adding a feature or component
+- After updating configuration or documentation
+- After refactoring code
+- Before switching to a different task
+
+Don't batch multiple unrelated changes into one commit. Smaller, focused commits are easier to review, revert, and understand.
+
 ### Refactoring Approach
 
 - Suggest refactors as **separate PRs** - don't mix with feature work
@@ -199,19 +208,65 @@ Use **structured JSON logging** with:
 
 ## Development Workflow
 
+### Session Start
+
+**First conversation of each session**: Review `SESSION_NOTES.md` to understand recent work, current state, and what needs to be done next. This provides essential context for continuity.
+
+### Agent-Driven Workflow
+
+**ALWAYS use the custom agents in `.claude/agents/` - they exist to improve quality and consistency. Use them proactively at each stage of development, not just when explicitly asked:**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     FEATURE DEVELOPMENT                      │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  1. PLAN (non-trivial features)                              │
+│     └── architect agent                                      │
+│                                                              │
+│  2. IMPLEMENT                                                │
+│     └── sql-writer (if DB/schema work)                       │
+│     └── api-designer (if API work)                           │
+│                                                              │
+│  3. REVIEW                                                   │
+│     └── code-reviewer                                        │
+│     └── a11y-auditor (if UI work)                            │
+│                                                              │
+│  4. TEST                                                     │
+│     └── test-writer (for complex logic)                      │
+│                                                              │
+│  5. COMMIT                                                   │
+│     └── commit-preparer                                      │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**When to invoke agents (use proactively - don't wait to be asked):**
+- **architect**: Before planning non-trivial features or major changes
+- **sql-writer**: When adding/modifying database schema or writing complex queries
+- **api-designer**: When creating new API endpoints
+- **code-reviewer**: After completing implementation, before commit - ALWAYS run this
+- **a11y-auditor**: After UI changes (components, pages, modals)
+- **test-writer**: After code-reviewer passes, for complex business logic
+- **commit-preparer**: Before creating commits (especially multi-file changes)
+
 ### Planning
 
 **Context-dependent** approach:
 - Simple tasks: Just do it
-- Complex tasks: Plan thoroughly, outline approach first
+- Complex tasks: Use `architect` agent first, then plan thoroughly
 
 ### Feature Development
 
 1. Understand requirements fully
-2. Check existing patterns in codebase
-3. Implement with tests for complex logic
-4. Clean up adjacent code if touching it
-5. Atomic commits with clear messages
+2. Run `architect` agent for non-trivial features
+3. Check existing patterns in codebase
+4. Use `sql-writer` / `api-designer` during implementation as needed
+5. Run `code-reviewer` after implementation
+6. Run `a11y-auditor` if UI was changed
+7. Run `test-writer` for complex logic
+8. Run `commit-preparer` before committing
+9. Atomic commits with clear messages
 
 ### Code Generation
 
